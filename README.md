@@ -1,30 +1,34 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Image-PNG
 
-This InfiltratorOS starter demonstrates the **Image v1** ABI for a future PNG provider. It exports `infiltratr_image_provider_v1` from `build/sample-image-png.so`. The calling program selects the provider and supplies the input bytes.
+Standalone PNG decoder for the InfiltratorOS [Image v1 ABI](https://github.com/Infiltrator-Projects/Libraries/blob/6c8afb0a16d3aa74ee05d486f06afc63dd8b8ecf/docs/Provider-ABIs-v1.md). The module implements the decoder directly in C++20. It has no external library imports and uses the amd64 Linux kernel's anonymous memory mappings for storage.
 
-**Sample only.** Real PNG files are unsupported. This module advertises no filename extensions.
+## Try it
 
-## Try the sample
+Install either [release package](https://github.com/Infiltrator-Projects/Image-PNG/releases/latest), then open [coast.png](tests/coast.png) or another PNG file with [Image Viewer](https://github.com/Infiltrator-Projects/Image-Viewer/releases/latest).
 
-Run `make check` on Linux with GNU Make, binutils, coreutils, a C11 compiler and a C++20 compiler. The module has no runtime library dependencies. The C test program loads it and checks the returned function table.
+```sh
+/Programs/image-viewer tests/coast.png
+```
 
-The sample record consists of the ASCII string `sample-image-png`, one line feed and two data bytes. The bytes give the grey levels of two neighbouring pixels. The test uses bytes `20 e0` in hexadecimal. Opening a ninth simultaneous reader returns `INFILTRATR_FILE_LIMIT`. Closing a reader frees its slot. Unimplemented optional functions are null.
+The viewer's sample buttons still send the original two-pixel records. Use **Open** or a file argument to test a full image.
 
-## Install the sample
+## Decoding
 
-Choose either release asset. Both install one file at `/System/Resources/DataTypes/Images/sample-image-png.so`. The Debian package manager tracks the module under `infiltrator-image-png`. Removing it leaves other providers in place.
+The decoder validates the PNG signature, chunk sequence, CRCs, zlib header and Adler-32 checksum. Its own DEFLATE decoder supports stored, fixed and dynamic blocks. The decoder reconstructs all five row filters and the seven Adam7 passes. It handles greyscale, indexed, RGB, grey with alpha and RGBA images, including the valid 1, 2, 4, 8 and 16-bit encodings and tRNS transparency.
 
-- For the prebuilt amd64 package, run `sudo dpkg --install ./infiltrator-image-png_0.0.2_amd64.deb`.
-- For a local CPU build, run `bash ./image-png-0.0.2-native-installer.run`. It fetches the exact public source commit, builds and tests the module, then installs a native package with the version suffix `+native1`. If build tools are missing, the installer requests them through APT.
-- To build without installing or changing system packages, add `--build-only --output ./packages` to the native installer command. The build needs Git, GNU Make, GCC, G++, binutils, coreutils and dpkg.
+The destination uses eight bits per channel. Higher precision values are rounded to the nearest 8-bit value. The default image of an animated PNG is displayed as a still. ICC profiles and gamma correction are outside this implementation.
 
-Use `make release` from a clean, committed amd64 checkout to generate both files in `dist/`. Run `make check-package` to test the native download and both packages in a temporary installation root. Real PNG file support remains pending.
+The provider probes the file contents and supplies the required open, render and close operations. Output uses straight-alpha `0xAARRGGBB` pixels. Up to eight readers can be open at once. Inputs are limited to 128 MB and 67,108,864 pixels, with additional bounds on temporary storage.
 
-## Format work
+## Packaging and verification
 
-Validate PNG chunks and render the image with its alpha channel. Keep the sample identity until real files, invalid inputs and resource limits have been tested. Run `make clean` to remove the temporary build outputs.
+The package `infiltrator-image-png` upgrades the existing module in place at `/System/Resources/DataTypes/Images/sample-image-png.so`. The filename and provider ID remain stable for compatibility with InfiltratorOS 1.0.178. The display name is now PNG.
 
-The [published ABI](https://github.com/Infiltrator-Projects/Libraries/blob/6c8afb0a16d3aa74ee05d486f06afc63dd8b8ecf/docs/Provider-ABIs-v1.md) and headers come from Libraries 1.19.99. `make check` verifies the bundled headers against `CONTRACT.sha256` and audits the module's imports and exports.
+- `make check` builds the module and its C test host. It checks the pinned ABI headers, the single public entry point, zero imports, absence of linked libraries, valid pixels, cancellation, truncation and resource bounds.
+- `make release` builds a portable amd64 Debian package and a native installer from a clean committed checkout. The native installer fetches the pinned commit and compiles it for the local CPU.
+- `make check-package` tests both packages, upgrade and removal using a temporary package database. Building requires a C11 and C++20 toolchain, Make, binutils, coreutils, Git, Bash and dpkg. No codec development packages are required.
+
+The checks cover an interlaced RGBA landscape, a 2-bit palette with transparency and an invalid chunk checksum. GitHub Actions installs both builds on a disposable host and checks the displayed colours in the actual Image Viewer window. The GUI test tools are only used by CI. Screenshots are retained in the workflow's `viewer-windows` artifact.
 
 Licensed under [GPL-3.0-or-later](LICENSE).
