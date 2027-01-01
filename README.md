@@ -31,6 +31,8 @@ The portable and native installers put `image-png.so` in `/System/Resources/Data
 - `make release` builds a portable amd64 Debian package and a native installer from a clean committed checkout. The native installer fetches the pinned commit and compiles it for the local CPU.
 - `make check-package` tests both packages, upgrade and removal using a temporary package database. Building requires a C11 and C++20 toolchain, Make, binutils, coreutils, Git, Bash and dpkg. No codec development packages are required.
 
-The checks cover an interlaced RGBA landscape, a 2-bit palette with transparency and an invalid chunk checksum. GitHub Actions installs both builds on a disposable host and checks the displayed colours in the actual Image Viewer window. The GUI test tools are only used by CI. Screenshots are retained in the workflow's `viewer-windows` artifact.
+The checks cover an interlaced RGBA landscape, a 2-bit palette with transparency and an invalid chunk checksum.
 
 Licensed under [GPL-3.0-or-later](LICENSE).
+
+The release uses local image fixtures to verify decoding and package contents. The native installer reports missing build tools without installing other packages.
