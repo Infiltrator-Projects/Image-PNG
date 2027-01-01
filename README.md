@@ -11,8 +11,6 @@ Install either [release package](https://github.com/Infiltrator-Projects/Image-P
 /Programs/image-viewer tests/coast.png
 ```
 
-The viewer's sample buttons still send the original two-pixel records. Use **Open** or a file argument to test a full image.
-
 ## Decoding
 
 The decoder validates the PNG signature, chunk sequence, CRCs, zlib header and Adler-32 checksum. Its own DEFLATE decoder supports stored, fixed and dynamic blocks. The decoder reconstructs all five row filters and the seven Adam7 passes. It handles greyscale, indexed, RGB, grey with alpha and RGBA images, including the valid 1, 2, 4, 8 and 16-bit encodings and tRNS transparency.
@@ -20,6 +18,10 @@ The decoder validates the PNG signature, chunk sequence, CRCs, zlib header and A
 The destination uses eight bits per channel. Higher precision values are rounded to the nearest 8-bit value. The default image of an animated PNG is displayed as a still. ICC profiles and gamma correction are outside this implementation.
 
 The provider probes the file contents and supplies the required open, render and close operations. Output uses straight-alpha `0xAARRGGBB` pixels. Up to eight readers can be open at once. Inputs are limited to 128 MB and 67,108,864 pixels, with additional bounds on temporary storage.
+
+## Saving
+
+Writes 8-bit RGBA images with the Paeth filter, a compressed DEFLATE stream, per-chunk CRC and Adler-32. Alpha is preserved. The existing Image v1 `write` function accepts straight ARGB pixels and a caller-owned sink. A new encoding contains pixels only. File metadata is not copied. A caller must discard partial output on error or cancellation. Run `make check` to exercise encoding and readback.
 
 ## Packaging and verification
 

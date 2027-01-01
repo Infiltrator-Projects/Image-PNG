@@ -47,7 +47,7 @@ X-Infiltrator-Source-Revision: $revision
 X-Infiltrator-Common-Revision: $common
 X-Infiltrator-Native-Profile: $profile
 X-Infiltrator-Resource-SHA256: $sha
-Description: InfiltratorOS $repository decoder for the Image v1 ABI
+Description: InfiltratorOS $repository reader and writer for the Image v1 ABI
  PNG with transparency, palette, 16-bit and Adam7 support.
 CONTROL
 deb="${package}_${version}_${arch}.deb"

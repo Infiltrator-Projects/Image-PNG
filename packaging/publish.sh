@@ -31,7 +31,7 @@ if gh release view "$tag" --json isDraft > /dev/null 2>&1; then
 else
     gh release create "$tag" "dist/$run" "dist/$deb" --target "$GITHUB_SHA" --draft \
         --title "Image-PNG $version" \
-        --notes 'PNG with transparency, palette, 16-bit and Adam7 support. Both installers place sample-image-png.so in /System/Resources/DataTypes/Images.'
+        --notes 'Adds Image v1 saving. PNG with transparency, palette, 16-bit and Adam7 support. Both installers place sample-image-png.so in /System/Resources/DataTypes/Images.'
 fi
 verify draft
 gh release edit "$tag" --draft=false --latest
