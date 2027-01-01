@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 umask 022
 readonly repository='Image-PNG' module='image-png.so'
 readonly directory='/System/Resources/DataTypes/Images'
-readonly package="infiltrator-image-png"
+readonly package="image-png"
 readonly common='6c8afb0a16d3aa74ee05d486f06afc63dd8b8ecf'
 profile=${1:?expected profile}
 output=${2:?expected output directory}
