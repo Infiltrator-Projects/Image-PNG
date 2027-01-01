@@ -25,7 +25,7 @@ Writes 8-bit RGBA images with the Paeth filter, a compressed DEFLATE stream, per
 
 ## Packaging and verification
 
-The package `infiltrator-image-png` upgrades the existing module in place at `/System/Resources/DataTypes/Images/sample-image-png.so`. The filename and provider ID remain stable for compatibility with InfiltratorOS 1.0.178. The display name is now PNG.
+The portable and native installers put `image-png.so` in `/System/Resources/DataTypes/Images`. Upgrading `infiltrator-image-png` replaces the previous module. The provider ID is `image-png`.
 
 - `make check` builds the module and its C test host. It checks the pinned ABI headers, the single public entry point, zero imports, absence of linked libraries, valid pixels, cancellation, truncation and resource bounds.
 - `make release` builds a portable amd64 Debian package and a native installer from a clean committed checkout. The native installer fetches the pinned commit and compiles it for the local CPU.

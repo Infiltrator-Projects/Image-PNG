@@ -5,7 +5,7 @@ set -euo pipefail
 export LC_ALL=C
 cd "$(dirname "$0")/.."
 umask 022
-readonly repository='Image-PNG' module='sample-image-png.so'
+readonly repository='Image-PNG' module='image-png.so'
 readonly directory='/System/Resources/DataTypes/Images'
 readonly package="infiltrator-image-png"
 readonly common='6c8afb0a16d3aa74ee05d486f06afc63dd8b8ecf'
